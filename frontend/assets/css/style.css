@@ -1,0 +1,142 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* Body */
+body {
+  background-color: #D6E8EE;
+  min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+  background-color: #001B48;
+  color: white;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.navbar button {
+  background-color: #02457A;
+  border: none;
+  padding: 8px 14px;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.navbar button:hover {
+  background-color: #018ABE;
+}
+
+/* Container */
+.container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+/* Cards */
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 18px rgba(0, 27, 72, 0.1);
+  transition: 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+/* Buttons */
+button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.primary-btn {
+  background-color: #02457A;
+  color: white;
+}
+
+.primary-btn:hover {
+  background-color: #018ABE;
+}
+
+.accept-btn {
+  background-color: #02457A;
+  color: white;
+}
+
+.accept-btn:hover {
+  background-color: #018ABE;
+}
+
+.reject-btn {
+  background-color: #001B48;
+  color: white;
+}
+
+.reject-btn:hover {
+  opacity: 0.85;
+}
+
+/* Inputs */
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0 15px 0;
+  border: 1px solid #97CADB;
+  border-radius: 6px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #018ABE;
+}
+
+/* Badges */
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+}
+
+.pending {
+  background-color: #018ABE;
+}
+
+.accepted {
+  background-color: #02457A;
+}
+
+.rejected {
+  background-color: #001B48;
+}
+
+/* Headings */
+h2 {
+  color: #001B48;
+  margin-bottom: 20px;
+}
+
+h3 {
+  color: #02457A;
+}

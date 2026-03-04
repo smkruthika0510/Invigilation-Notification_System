@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Login</h2>
+
+  <form id="loginForm">
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button class="primary-btn" type="submit">Login</button>
+    <p id="error" style="color:red; margin-top:10px;"></p>
+  </form>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errorEl = document.getElementById("error");
+
+  errorEl.innerText = "";
+
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorEl.innerText = data.error || "Login failed";
+      return;
+    }
+
+    // ✅ Store JWT token and user info
+localStorage.setItem("token", data.token);
+localStorage.setItem("role", data.role);
+localStorage.setItem("name", data.name);
+localStorage.setItem("email", email);
+
+
+    // ✅ Redirect based on role
+    if (data.role === "admin") {
+      window.location.href = "../admin/dashboard.html";
+    } else if (data.role === "invigilator") {
+      window.location.href = "../invigilators/dashboard.html";
+    }
+
+  } catch (err) {
+    errorEl.innerText = "Server not reachable";
+  }
+});
+</script>
+
+</body>
+</html>

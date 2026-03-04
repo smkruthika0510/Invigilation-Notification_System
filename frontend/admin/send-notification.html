@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Send Notification</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<script>
+const user = JSON.parse(localStorage.getItem("loggedInUser"));
+if (!user || user.role !== "admin") {
+  window.location.href = "../auth/login.html";
+}
+</script>
+
+<div class="container">
+  <h2>Assign Exam</h2>
+
+  <form id="notifyForm">
+    <input type="text" id="exam" placeholder="Exam Name" required>
+    <input type="date" id="date" required>
+    <input type="email" id="invigilatorEmail" placeholder="Invigilator Email" required>
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+document.getElementById("notifyForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+
+  const exam = document.getElementById("exam").value;
+  const date = document.getElementById("date").value;
+  const invigilatorEmail = document.getElementById("invigilatorEmail").value;
+
+  const token = localStorage.getItem("token");
+
+const res = await fetch("http://localhost:5000/api/notifications", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + token
+  },
+  body: JSON.stringify({exam, date, invigilatorEmail})
+});
+
+
+  if(res.ok){
+    alert("Notification sent");
+  }
+});
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Send Notification</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+// Protect page
+if (!token || role !== "admin") {
+  window.location.href = "../auth/login.html";
+}
+</script>
+
+<div class="container">
+  <div class="card">
+    <h2>Assign Exam</h2>
+
+    <form id="notifyForm">
+      <input type="text" id="exam" placeholder="Exam Name" required>
+      <input type="date" id="date" required>
+      <input type="email" id="invigilatorEmail" placeholder="Invigilator Email" required>
+      <button class="primary-btn" type="submit">Send</button>
+      <p id="message" style="margin-top:10px;"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById("notifyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const exam = document.getElementById("exam").value.trim();
+  const date = document.getElementById("date").value;
+  const invigilatorEmail = document.getElementById("invigilatorEmail").value.trim();
+  const message = document.getElementById("message");
+
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch("http://localhost:5000/api/notifications", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ exam, date, invigilatorEmail })
+    });
+
+    if (!res.ok) {
+      message.style.color = "red";
+      message.innerText = "Failed to send notification";
+      return;
+    }
+
+    message.style.color = "green";
+    message.innerText = "Notification sent successfully";
+
+    document.getElementById("notifyForm").reset();
+
+  } catch (err) {
+    message.style.color = "red";
+    message.innerText = "Server error";
+  }
+});
+</script>
+
+</body>
+</html>

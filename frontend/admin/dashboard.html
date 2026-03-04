@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+const name = localStorage.getItem("name");
+
+// Protect page
+if (!token || role !== "admin") {
+  window.location.href = "../auth/login.html";
+}
+</script>
+
+<div class="navbar">
+  <div>Admin Dashboard</div>
+  <div>
+    Welcome, <span id="nameDisplay"></span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Dashboard Overview</h2>
+  <br>
+
+  <div id="stats" style="display:flex; gap:20px; flex-wrap:wrap;"></div>
+
+  <br><br>
+
+  <div class="card">
+    <h3>Actions</h3>
+    <br>
+    <button class="primary-btn" onclick="location.href='send-notification.html'">
+      Assign Exam
+    </button>
+    <br><br>
+    <button class="primary-btn" onclick="location.href='notifications.html'">
+      View Exam Status
+    </button>
+  </div>
+</div>
+
+<script>
+document.getElementById("nameDisplay").innerText = name;
+
+function logout(){
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("name");
+  localStorage.removeItem("email");
+  window.location.href = "../auth/login.html";
+}
+
+async function loadStats() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch("http://localhost:5000/api/notifications", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if (!res.ok) {
+    window.location.href = "../auth/login.html";
+    return;
+  }
+
+  const data = await res.json();
+
+  const total = data.length;
+  const pending = data.filter(n => n.status === "pending").length;
+  const accepted = data.filter(n => n.status === "accepted").length;
+  const rejected = data.filter(n => n.status === "rejected").length;
+
+  const statsDiv = document.getElementById("stats");
+
+  statsDiv.innerHTML = `
+    <div class="card" style="flex:1; min-width:200px;">
+      <h3>Total Assigned</h3>
+      <h1>${total}</h1>
+    </div>
+
+    <div class="card" style="flex:1; min-width:200px;">
+      <h3 style="color:#018ABE;">Pending</h3>
+      <h1>${pending}</h1>
+    </div>
+
+    <div class="card" style="flex:1; min-width:200px;">
+      <h3 style="color:#02457A;">Accepted</h3>
+      <h1>${accepted}</h1>
+    </div>
+
+    <div class="card" style="flex:1; min-width:200px;">
+      <h3 style="color:#001B48;">Rejected</h3>
+      <h1>${rejected}</h1>
+    </div>
+  `;
+}
+
+loadStats();
+</script>
+
+</body>
+</html>

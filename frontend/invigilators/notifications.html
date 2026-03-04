@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Notifications</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+// Protect page
+if (!token || role !== "invigilator") {
+  window.location.href = "../auth/login.html";
+}
+</script>
+
+<div class="container">
+  <h2>My Notifications</h2>
+  <div id="list"></div>
+</div>
+
+<script>
+async function loadNotifications() {
+
+  const token = localStorage.getItem("token");
+
+  const res = await fetch("http://localhost:5000/api/notifications", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if (!res.ok) {
+    window.location.href = "../auth/login.html";
+    return;
+  }
+
+  const data = await res.json();
+
+  const userEmail = localStorage.getItem("email"); // if stored
+  const name = localStorage.getItem("name");
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach(n => {
+
+    // Since JWT doesn’t store email, we compare using name if needed
+    // OR better: store email in localStorage during login
+
+    list.innerHTML += `
+      <div class="card">
+        <h3>${n.exam}</h3>
+        <p><strong>Date:</strong> ${n.date}</p>
+        <p><strong>Assigned To:</strong> ${n.invigilatorEmail}</p>
+        <span class="badge ${n.status}">
+          ${n.status.toUpperCase()}
+        </span>
+        <br><br>
+        ${n.status === "pending" ? `
+          <button class="accept-btn" onclick="update('${n._id}','accepted')">Accept</button>
+          <button class="reject-btn" onclick="update('${n._id}','rejected')">Reject</button>
+        ` : ""}
+      </div>
+    `;
+  });
+}
+
+async function update(id, status) {
+
+  const token = localStorage.getItem("token");
+
+  await fetch("http://localhost:5000/api/notifications/" + id, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ status })
+  });
+
+  loadNotifications();
+}
+
+loadNotifications();
+</script>
+
+</body>
+</html>
